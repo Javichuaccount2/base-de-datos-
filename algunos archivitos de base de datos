@@ -1,0 +1,324 @@
+use jugos_ventas;
+#DELIMITER //
+
+#REATE PROCEDURE nombre_procedimiento(parametros)
+#BEGIN
+    -- cuerpo del procedimiento
+#    sentencias SQL;
+#END //
+
+#DELIMITER ;
+
+/*
+Ejercicio 1
+Crea un procedure mostrar_productos que liste todos los productos con su nombre, sabor y precio.
+Ejercicio 2
+Crea un procedure vendedores_en_vacaciones que muestre solo los vendedores que están de vacaciones actualmente.
+Ejercicio 3
+Crea un procedure clientes_ciudad_mexico que retorne todos los clientes que viven en "Ciudad de México".
+
+🟡 NIVEL INTERMEDIO — Con parámetros IN
+Ejercicio 4
+Crea un procedure buscar_cliente_por_dni que reciba un DNI como parámetro y devuelva el nombre, ciudad y límite de crédito de ese cliente.
+Ejercicio 5
+Crea un procedure productos_por_sabor que reciba un sabor (ej: 'Mango') y liste todos los productos con ese sabor.
+Ejercicio 6
+Crea un procedure vendedor_por_matricula que reciba la matrícula y devuelva el nombre y su porcentaje de comisión.
+
+🟠 NIVEL INTERMEDIO-ALTO — Con parámetros OUT
+Ejercicio 7
+Crea un procedure contar_clientes_por_ciudad que reciba una ciudad y devuelva en un parámetro OUT cuántos clientes hay en esa ciudad.
+Ejercicio 8
+Crea un procedure precio_promedio_productos que devuelva en un OUT el precio promedio de todos los productos.
+Ejercicio 9
+Crea un procedure total_vendedores que devuelva en un OUT cuántos vendedores hay registrados.
+
+🔴 NIVEL AVANZADO — Lógica condicional
+Ejercicio 10
+Crea un procedure clasificar_cliente que reciba un DNI y devuelva en un OUT una etiqueta:
+
+'VIP' si su límite de crédito es mayor a 150,000
+'REGULAR' si está entre 75,000 y 150,000
+'BASICO' si es menor a 75,000
+
+Ejercicio 11
+Crea un procedure actualizar_precio que reciba el código de un producto y un porcentaje, y aumente el PRECIO_DE_LISTA en ese porcentaje.
+Ejercicio 12
+Crea un procedure registrar_cliente que reciba todos los datos necesarios e inserte un nuevo cliente en tabla_de_clientes, pero solo si el DNI no existe ya en la tabla.
+*/
+
+#Crea un procedure mostrar_productos que liste todos los productos con su nombre, sabor y precio
+
+delimiter //
+
+create procedure mostrar_productos()
+begin
+	select nombre_del_producto, sabor, precio_de_lista, envase, tamano from tabla_de_productos order by precio_de_lista desc;
+end //
+delimiter ;
+
+drop procedure mostrar_productos;
+
+CALL mostrar_productos();
+
+
+#Crea un procedure vendedores_en_vacaciones que muestre solo los vendedores que están de vacaciones actualmente.
+
+select nombre, vacaciones from tabla_de_vendedores;
+
+delimiter //
+
+create procedure vendedores_en_vacaciones()
+begin
+	SELECT 
+    nombre, vacaciones
+FROM
+    tabla_de_vendedores
+WHERE
+    vacaciones = 1;
+end //
+delimiter ;
+
+
+#Crea un procedure clientes_ciudad_mexico que retorne todos los clientes que viven en "Ciudad de México".
+
+delimiter //
+create procedure clientes_ciudad_mexico()
+begin
+	SELECT 
+    *
+FROM
+    tabla_de_clientes
+WHERE
+    ciudad = 'Ciudad de Mexico';
+end //
+delimiter ;
+
+
+
+#Crea un procedure buscar_cliente_por_dni que reciba un DNI 
+#como parámetro y devuelva el nombre, ciudad y límite de crédito de ese cliente.
+
+delimiter //
+create procedure buscar_cliente_por_dni( in p_dni varchar(11))
+begin
+
+	SELECT 
+    dni, nombre, ciudad, limite_de_credito
+FROM
+    tabla_de_clientes
+WHERE
+    dni = p_dni;
+end //
+delimiter ;
+
+call buscar_cliente_por_dni('1471156710');
+
+#Crea un procedure productos_por_sabor que reciba un sabor (ej: 'Mango') y liste todos los productos con ese sabor.
+
+delimiter //
+create procedure productos_por_sabor( in p_sabor varchar(15))
+begin
+	SELECT 
+    *
+FROM
+    tabla_de_productos
+WHERE
+    sabor = p_sabor;
+end //
+delimiter ;
+
+call productos_por_sabor('mango');
+
+#Crea un procedure vendedor_por_matricula que reciba la matrícula y devuelva el nombre y su porcentaje de comisión.
+
+
+delimiter //
+create procedure vendedor_por_matricula( in p_matricula varchar(5))
+begin
+	SELECT 
+    *
+FROM
+    tabla_de_vendedores
+WHERE
+    matricula = p_matricula;
+end //
+delimiter ;
+
+call vendedor_por_matricula('00238');
+
+
+#Crea un procedure contar_clientes_por_ciudad que reciba una ciudad
+#y devuelva en un parámetro OUT cuántos clientes hay en esa ciudad.
+
+delimiter //
+create procedure contar_clientes_por_ciudad( in p_entrada varchar(50),out total int)
+begin
+	SELECT 
+    COUNT(*)
+INTO total FROM
+    tabla_de_clientes
+WHERE
+    ciudad = p_entrada;
+end //
+delimiter ;
+
+
+call contar_clientes_por_ciudad('Guadalajara', @total);
+select @total;
+
+
+#Crea un procedure precio_promedio_productos que devuelva en un OUT el precio promedio de todos los productos.
+
+delimiter //
+create procedure precio_promedio_productos(out precio_promedio float)
+begin
+	SELECT 
+    AVG(precio_de_lista)
+INTO precio_promedio FROM
+    tabla_de_productos;
+end //
+delimiter ;
+
+
+call precio_promedio_productos(@precio_promedio);
+select @precio_promedio;
+
+
+#Crea un procedure total_vendedores que devuelva en un OUT cuántos vendedores hay registrados.
+
+delimiter //
+create procedure total_vendedores(out totalvendedores int)
+begin 
+	select count(*) into totalvendedores from tabla_de_vendedores;
+end //
+delimiter ;
+
+call total_vendedores(@totalvendedores);
+select @totalvendedores;
+
+/*Crea un procedure clasificar_cliente que reciba un DNI y devuelva en un OUT una etiqueta:
+
+'VIP' si su límite de crédito es mayor a 150,000
+'REGULAR' si está entre 75,000 y 150,000
+'BASICO' si es menor a 75,000
+*/
+
+delimiter //
+create procedure clasificar_cliente(in p_dni varchar(11), out p_resultado varchar(10))
+begin
+	declare v_limite float;
+	select limite_de_credito into v_limite from tabla_de_clientes where dni = p_dni;
+    
+	if v_limite > 150000 then
+		set p_resultado = 'VIP';
+    elseif v_limite >= 75000 then
+		set p_resultado = 'REGULAR';
+    else
+		set p_resultado = 'BASICO';
+	end if;
+end //
+delimiter ;
+
+
+call clasificar_cliente('1471156710', @p_resultado);
+select @p_resultado;
+
+
+/*Crea un procedure clasificar_producto que reciba el código de un producto y devuelva en un OUT:
+
+'CARO' si el precio es mayor a 15
+'MEDIO' si está entre 8 y 15
+'BARATO' si es menor a 8*/
+
+delimiter //
+create procedure clasificar_producto( in p_codigoproducto varchar(10), out p_resultado varchar(10))
+begin
+	declare v_precio float;
+    select precio_de_lista into v_precio from tabla_de_productos where codigo_del_producto = p_codigoproducto;
+    
+    if v_precio > 15 then
+		set p_resultado = 'CARO';
+    elseif v_precio >= 8 then
+		set p_resultado = 'MEDIO';
+	else 
+		set p_resultado = 'BARATO';
+    end if;
+end //
+delimiter ;
+
+call clasificar_producto('10000889', @p_resultado);
+select @p_resultado;
+
+/*Crea un procedure estado_vendedor que reciba una matrícula y devuelva en un OUT:
+
+'DE VACACIONES' si VACACIONES = 1
+'TRABAJANDO' si VACACIONES = 0
+*/
+
+delimiter //
+create procedure estado_vendedor(in p_matricula varchar(5), out p_resultado varchar(10))
+begin
+	declare v_vacaciones bit(1);
+	select vacaciones into v_vacaciones from tabla_de_vendedores where matricula = p_matricula;
+    
+    if v_vacaciones = 1 then
+		set p_resultado = 'De vacaciones';
+    else 
+		set p_resultado = 'TRABAJANDO';
+	end if;
+end //
+delimiter ;
+
+
+call estado_vendedor('',@p_resultado);
+select @p_resultado;
+
+
+
+/*Crea un procedure clasificar_comision que reciba una matrícula y devuelva en un OUT:
+
+'COMISION ALTA' si el porcentaje es mayor a 0.10
+'COMISION BAJA' si es menor o igual a 0.10*/
+
+delimiter //
+create procedure clasificar_comision(in p_matricula varchar(5), out p_resultado varchar(25))
+begin
+	declare v_comision float;
+    select porcentaje_comision into v_comision from tabla_de_vendedores where matricula = p_matricula;
+		
+	if v_comision > 0.10 then
+		set p_resultado = 'COMISION ALTA';
+	else 
+		set p_resultado = 'COMISION BAJA';
+	end if;
+end //
+delimiter ;
+
+call clasificar_comision('00235',@p_resultado);
+select @p_resultado;
+
+/*Crea un procedure clasificar_edad_cliente que reciba un DNI y devuelva en un OUT:
+
+'JOVEN' si tiene menos de 25 años
+'ADULTO' si tiene entre 25 y 35
+'MAYOR' si tiene más de 35*/
+
+delimiter //
+create procedure clasificar_edad_cliente(in p_dni varchar(11), out p_resultado varchar(10))
+begin
+	declare v_edad smallint;
+    select edad into v_edad from tabla_de_clientes where dni = p_dni;
+	
+    if v_edad > 35 then
+		set p_resultado = 'mayor';
+	elseif v_edad >= 25 then
+		set p_resultado = 'adulto';
+	else 
+		set p_resultado = 'joven';
+	end if;
+end //
+delimiter ;
+
+call clasificar_edad_cliente('1471156710',@p_resultado);
+select @p_resultado;
