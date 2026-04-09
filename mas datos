@@ -1,0 +1,143 @@
+/*
+Ejercicio 6
+Crea un procedure buscar_producto_por_nombre que reciba un nombre y liste todos los productos con ese nombre.
+Ejercicio 7
+Crea un procedure clientes_por_sexo que reciba 'M' o 'F' y liste los clientes de ese sexo.
+Ejercicio 8
+Crea un procedure productos_por_envase que reciba un tipo de envase y liste los productos que usan ese envase.
+Ejercicio 9
+Crea un procedure vendedores_por_barrio que reciba un barrio y muestre los vendedores que viven ahí.
+Ejercicio 10
+Crea un procedure clientes_por_barrio que reciba un barrio y liste los clientes que viven en ese barrio.
+*/
+
+delimiter //
+create procedure buscar_producto_por_nombre( in p_nombre varchar(25))
+begin
+	select nombre_del_producto from tabla_de_productos where nombre_del_producto = p_nombre;
+end //
+delimiter ;
+
+call buscar_producto_por_nombre('Vida del Campo');
+
+delimiter //
+create procedure clientes_por_sexo(in p_sexo varchar(1))
+begin
+	select * from tabla_de_clientes where sexo = p_sexo;
+end //
+delimiter ;
+call clientes_por_sexo('F');
+
+delimiter //
+create procedure productos_por_envase(in p_envase varchar(25))
+begin
+	select * from tabla_de_productos where envase = p_envase;
+end //
+delimiter ;
+call productos_por_envase('lata');
+
+delimiter //
+create procedure vendedores_por_barrio(in p_barrio varchar(25))
+begin
+	select * from tabla_de_vendedores where barrio = p_barrio;
+end //
+delimiter ;
+call vendedores_por_barrio('oblatos');
+
+delimiter //
+create procedure clientes_por_barrio(in p_barrio varchar(25))
+begin
+	select * from tabla_de_clientes where barrio = p_barrio;
+end //
+delimiter ;
+call clientes_por_barrio('del valle');
+/*
+Ejercicio 20
+Crea un procedure precio_producto_por_codigo que reciba un código y devuelva en un OUT el precio de ese producto.
+Ejercicio 21
+Crea un procedure nombre_cliente_por_dni que reciba un DNI y devuelva en un OUT el nombre del cliente.
+Ejercicio 22
+Crea un procedure limite_credito_cliente que reciba un DNI y devuelva en un OUT su límite de crédito.
+Ejercicio 23
+Crea un procedure contar_productos_por_sabor que reciba un sabor y devuelva en un OUT cuántos productos tienen ese sabor.
+Ejercicio 24
+Crea un procedure contar_clientes_por_sexo que reciba 'M' o 'F' y devuelva en un OUT cuántos clientes hay de ese sexo.
+Ejercicio 25
+Crea un procedure promedio_precio_por_envase que reciba un tipo de envase y devuelva en un OUT el precio promedio de los productos con ese envase.
+*/
+
+delimiter //
+create procedure precio_producto_por_codigo( in p_codigo varchar(10), out total float)
+begin
+	select precio_de_lista into total from tabla_de_productos where codigo_del_producto = p_codigo;
+end //
+delimiter ;
+call precio_producto_por_codigo('1000889',@total);
+select @total as precioProducto;
+
+/*
+Ejercicio 1
+Crea un procedure productos_con_precio_entre que reciba dos parámetros p_min y p_max y
+ liste todos los productos cuyo precio esté entre esos dos valores.
+Ejercicio 2
+Crea un procedure clientes_entre_edades que reciba p_edad_min y p_edad_max y liste los clientes dentro de ese rango de edad.
+Ejercicio 3
+Crea un procedure total_volumen_compra_ciudad que reciba una ciudad y devuelva en un OUT la suma total del VOLUMEN_DE_COMPRA de los clientes de esa ciudad.
+Ejercicio 4
+Crea un procedure promedio_limite_credito_por_ciudad que reciba una ciudad y devuelva en un OUT el promedio del límite de crédito de los clientes de esa ciudad.
+Ejercicio 5
+Crea un procedure producto_mas_caro_por_envase que reciba un tipo de envase y devuelva en un OUT el precio más alto entre los productos con ese envase.
+Ejercicio 6
+Crea un procedure producto_mas_barato_por_sabor que reciba un sabor y devuelva en un OUT el precio más bajo entre los productos con ese sabor.
+Ejercicio 7
+Crea un procedure clientes_volumen_mayor_a que reciba un monto y liste todos los clientes cuyo VOLUMEN_DE_COMPRA sea mayor a ese monto, ordenados de mayor a menor volumen.
+Ejercicio 8
+Crea un procedure vendedor_mas_antiguo que devuelva en un OUT el nombre del vendedor con la fecha de admisión más antigua. Usa MIN(FECHA_ADMISION) y SELECT ... INTO.
+Ejercicio 9
+Crea un procedure contar_productos_por_envase que reciba un tipo de envase y devuelva en un OUT cuántos productos usan ese envase.*/
+
+/*
+Crea un procedure productos_con_precio_entre que reciba dos parámetros p_min y p_max y
+ liste todos los productos cuyo precio esté entre esos dos valores.
+*/
+delimiter //
+create procedure productos_con_precio_entre(in p_min float, in p_max float)
+begin
+	select * from tabla_de_productos where precio_de_lista between p_min and p_max;
+end //
+delimiter ;
+call productos_con_precio_entre(7, 8.41);
+
+/*Crea un procedure clientes_entre_edades que reciba p_edad_min
+ y p_edad_max y liste los clientes dentro de ese rango de edad.*/
+
+delimiter //
+create procedure clientes_entre_edades(in p_edad_min smallint, in p_edad_max smallint)
+begin
+	select * from tabla_de_clientes where edad between p_edad_min and p_edad_max;
+end //
+delimiter ; 
+call clientes_entre_edades(29, 30);
+
+/*
+Crea un procedure total_volumen_compra_ciudad que reciba una ciudad y devuelva en un OUT
+ la suma total del VOLUMEN_DE_COMPRA de los clientes de esa ciudad.
+*/
+delimiter //
+create procedure total_volumen_compra_ciudad(
+    in p_ciudad varchar(50), 
+    out totalCompra float
+)
+begin
+    select SUM(volumen_de_compra) into totalCompra 
+    from tabla_de_clientes
+    where ciudad = p_ciudad;
+end //
+delimiter ;
+
+call total_volumen_compra_ciudad('Ciudad de Mexico',@totalCompra);
+select(@totalCompra);
+
+/*
+Crea un procedure promedio_limite_credito_por_ciudad que reciba una ciudad y devuelva en un
+ OUT el promedio del límite de crédito de los clientes de esa ciudad.*/
